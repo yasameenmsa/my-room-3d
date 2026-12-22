@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Room — Minimalist 3D</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; overflow:hidden; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #fdf3f5 0%, #f9e8ee 45%, #f3e4dc 100%);
+    color:#4a2b36;
+  }
+  #scene { position:fixed; inset:0; }
+  canvas { display:block; }
+  .card {
+    background: rgba(255,255,255,.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:16px;
+    box-shadow:0 10px 30px rgba(160,90,110,.16);
+  }
+  #titleCard { position:fixed; top:16px; left:16px; padding:14px 18px 12px; pointer-events:none; max-width:350px; }
+  #titleCard h1 { font-size:20px; font-weight:700; letter-spacing:.2px; }
+  #titleCard p { font-size:12.5px; color:#8a5f6d; margin-top:4px; line-height:1.45; }
+  #titleCard .hint { font-size:11px; color:#b08a96; margin-top:7px; }
+  #legend { position:fixed; top:16px; right:16px; padding:12px 16px; pointer-events:none; }
+  #legend h2 { font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:#a06a7a; margin-bottom:8px; }
+  #legend li { list-style:none; font-size:12.5px; display:flex; align-items:center; gap:8px; padding:2.5px 0; }
+  #legend .dot { width:11px; height:11px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+  #controls {
+    position:fixed; left:50%; bottom:16px; transform:translateX(-50%);
+    display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:center;
+    padding:8px; max-width:94vw;
+  }
+  #controls button {
+    font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+    border:1px solid rgba(190,120,145,.35); background:rgba(255,255,255,.7);
+    color:#7a3c52; padding:8px 14px; border-radius:999px;
+    transition:all .18s ease; white-space:nowrap;
+  }
+  #controls button:hover { background:#fff; transform:translateY(-1px); }
+  #controls button.active { background:#c65b7c; border-color:#c65b7c; color:#fff; }
+  #controls .sep { width:1px; height:22px; background:rgba(190,120,145,.35); margin:0 3px; flex:none; }
+  .label3d {
+    position:fixed; left:0; top:0; pointer-events:none;
+    transform:translate(-50%,-135%);
+    background:rgba(255,255,255,.88); color:#7a3c52;
+    font-size:11px; font-weight:700; letter-spacing:.3px;
+    padding:3px 9px; border-radius:999px;
+    box-shadow:0 3px 10px rgba(160,90,110,.22);
+    border:1px solid rgba(255,255,255,.95);
+    white-space:nowrap; z-index:5;
+  }
+  .label3d::after {
+    content:""; position:absolute; left:50%; bottom:-4px; width:7px; height:7px;
+    background:inherit; transform:translateX(-50%) rotate(45deg);
+    border-right:1px solid rgba(255,255,255,.95); border-bottom:1px solid rgba(255,255,255,.95);
+  }
+  #fallback {
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    text-align:center; padding:24px; font-size:15px; line-height:1.6; z-index:20;
+  }
+  #confirmOverlay {
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    background:rgba(74,43,54,.12); z-index:30;
+  }
+  #confirmBox { padding:16px 20px; text-align:center; min-width:220px; }
+  #confirmBox p { font-size:14px; font-weight:600; color:#7a3c52; margin-bottom:12px; }
+  #confirmBox .confirmActions { display:flex; gap:8px; justify-content:center; }
+  #confirmBox button {
+    font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+    border:1px solid rgba(190,120,145,.35); background:rgba(255,255,255,.85);
+    color:#7a3c52; padding:7px 16px; border-radius:999px; transition:all .18s ease;
+  }
+  #confirmBox button:hover { background:#fff; }
+  #confirmBox button.active { background:#c65b7c; border-color:#c65b7c; color:#fff; }
+  @media (max-width:640px) {
+    #legend { display:none; }
+    #titleCard { max-width:70vw; padding:10px 14px; }
+    #titleCard h1 { font-size:16px; }
+    #controls button { font-size:12px; padding:7px 11px; }
+    .label3d { font-size:10px; }
+  }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+
+<div id="titleCard" class="card">
+  <h1>My Room &mdash; Minimalist 3D</h1>
+  <p>Rebuilt from your reference photos &mdash; only the main pieces: desk &amp; window, TV corner, both wardrobes, floral-curtain wardrobe, bed with book niche, doors &amp; mirrors. All clutter ignored.</p>
+  <p class="hint">Drag to orbit &middot; scroll / pinch to zoom &middot; right-drag to pan &middot; click an item or wall to hide it</p>
+</div>
+
+<div id="legend" class="card">
+  <h2>Main pieces</h2>
+  <ul>
+    <li><span class="dot" style="background:#d98aa5"></span>Window + pink curtains</li>
+    <li><span class="dot" style="background:#c8a06a"></span>Desk &amp; chair</li>
+    <li><span class="dot" style="background:#d9b98c"></span>Light 4-door wardrobe</li>
+    <li><span class="dot" style="background:#3d2c2c"></span>Dark wardrobe</li>
+    <li><span class="dot" style="background:#7a8a5a"></span>Floral-curtain wardrobe</li>
+    <li><span class="dot" style="background:#e83e8c"></span>Bed + book niche</li>
+    <li><span class="dot" style="background:#bcd3da"></span>Doors &amp; mirrors</li>
+  </ul>
+</div>
+
+<div id="controls" class="card">
+  <button data-view="overview" class="active">Overview</button>
+  <button data-view="desk">Desk &amp; Window</button>
+  <button data-view="wardrobes">Wardrobes</button>
+  <button data-view="bed">Bed &amp; Niche</button>
+  <button data-view="door">Door &amp; Mirrors</button>
+  <span class="sep"></span>
+  <button id="btnLabels" class="active">Labels</button>
+  <button id="btnWalls" class="active">Cutaway walls</button>
+  <button id="btnDoor" class="active">Open door</button>
+  <button id="btnShowAll">Show all</button>
+  <button id="btnSpin">Spin</button>
+  <button id="btnSave">Save PNG</button>
+</div>
+
+<div id="confirmOverlay">
+  <div id="confirmBox" class="card">
+    <p id="confirmText">Hide this item?</p>
+    <div class="confirmActions">
+      <button id="btnConfirmHide" class="active">Hide</button>
+      <button id="btnConfirmCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="labels"></div>
+<div id="fallback"><p>This 3D page loads Three.js from a CDN.<br>Please check your internet connection and reload.</p></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
