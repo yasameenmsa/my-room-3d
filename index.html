@@ -22,14 +22,29 @@
     border-radius:16px;
     box-shadow:0 10px 30px rgba(160,90,110,.16);
   }
-  #titleCard { position:fixed; top:16px; left:16px; padding:14px 18px 12px; pointer-events:none; max-width:350px; }
+  #titleCard { position:fixed; top:16px; left:16px; padding:14px 34px 12px 18px; pointer-events:none; max-width:350px; }
   #titleCard h1 { font-size:20px; font-weight:700; letter-spacing:.2px; }
   #titleCard p { font-size:12.5px; color:#8a5f6d; margin-top:4px; line-height:1.45; }
   #titleCard .hint { font-size:11px; color:#b08a96; margin-top:7px; }
-  #legend { position:fixed; top:16px; right:16px; padding:12px 16px; pointer-events:none; }
+  #legend { position:fixed; top:16px; right:16px; padding:12px 30px 12px 16px; pointer-events:none; }
   #legend h2 { font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:#a06a7a; margin-bottom:8px; }
   #legend li { list-style:none; font-size:12.5px; display:flex; align-items:center; gap:8px; padding:2.5px 0; }
   #legend .dot { width:11px; height:11px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+  .cardClose {
+    position:absolute; top:6px; right:8px; pointer-events:auto; cursor:pointer;
+    font:inherit; font-size:15px; line-height:1; font-weight:700;
+    width:22px; height:22px; border-radius:50%; border:none;
+    background:rgba(198,91,124,.14); color:#a05a72; display:flex; align-items:center; justify-content:center;
+  }
+  .cardClose:hover { background:rgba(198,91,124,.28); }
+  .info-hidden { display:none !important; }
+  #btnInfo {
+    position:fixed; top:12px; left:12px; z-index:8; display:none;
+    width:32px; height:32px; border-radius:50%; cursor:pointer;
+    border:1px solid rgba(190,120,145,.35); background:rgba(255,255,255,.85); color:#7a3c52;
+    font:inherit; font-size:15px; font-weight:700; align-items:center; justify-content:center;
+    box-shadow:0 4px 12px rgba(160,90,110,.16);
+  }
   #controls {
     position:fixed; left:50%; bottom:16px; transform:translateX(-50%);
     display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:center;
@@ -79,10 +94,19 @@
   #confirmBox button.active { background:#c65b7c; border-color:#c65b7c; color:#fff; }
   @media (max-width:640px) {
     #legend { display:none; }
-    #titleCard { max-width:70vw; padding:10px 14px; }
-    #titleCard h1 { font-size:16px; }
-    #controls button { font-size:12px; padding:7px 11px; }
-    .label3d { font-size:10px; }
+    #titleCard { top:10px; left:10px; max-width:74vw; padding:9px 28px 8px 11px; border-radius:12px; }
+    #titleCard h1 { font-size:14px; }
+    #titleCard p { font-size:10px; line-height:1.4; margin-top:3px; }
+    #titleCard .hint { font-size:9px; margin-top:4px; }
+    .cardClose { width:20px; height:20px; font-size:13px; top:5px; right:6px; }
+    #btnInfo { width:28px; height:28px; font-size:13px; top:10px; left:10px; }
+    #controls { bottom:8px; gap:4px; padding:5px; max-width:97vw; border-radius:12px; }
+    #controls button { font-size:10.5px; padding:5px 8px; border-radius:999px; }
+    #controls .sep { height:16px; margin:0 1px; }
+    .label3d { font-size:9px; padding:2px 6px; }
+    #confirmBox { min-width:190px; padding:12px 14px; }
+    #confirmBox p { font-size:12px; }
+    #confirmBox button { font-size:11.5px; padding:6px 12px; }
   }
 </style>
 </head>
@@ -90,12 +114,15 @@
 <div id="scene"></div>
 
 <div id="titleCard" class="card">
+  <button class="cardClose" data-close-info aria-label="Hide text">&times;</button>
   <h1>My Room &mdash; Minimalist 3D</h1>
   <p>Rebuilt from your reference photos &mdash; only the main pieces: desk &amp; window, TV corner, both wardrobes, floral-curtain wardrobe, bed with book niche, doors &amp; mirrors. All clutter ignored.</p>
   <p class="hint">Drag to orbit &middot; scroll / pinch to zoom &middot; right-drag to pan &middot; click an item or wall to hide it</p>
 </div>
+<button id="btnInfo" aria-label="Show text">i</button>
 
 <div id="legend" class="card">
+  <button class="cardClose" data-close-info aria-label="Hide text">&times;</button>
   <h2>Main pieces</h2>
   <ul>
     <li><span class="dot" style="background:#d98aa5"></span>Window + pink curtains</li>

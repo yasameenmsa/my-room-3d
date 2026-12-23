@@ -2,6 +2,17 @@ import * as THREE from 'three';
 
 /* ---------- UI wiring ---------- */
 export function createUI({ renderer, scene, camera, controls, frontWallMats, southDecor, navigator, labels, door, items }) {
+  // hide / show the on-screen text (title + legend) — handy on phones
+  const infoCards = [document.getElementById('titleCard'), document.getElementById('legend')];
+  const btnInfo = document.getElementById('btnInfo');
+  function setInfoVisible(on) {
+    infoCards.forEach(c => c.classList.toggle('info-hidden', !on));
+    btnInfo.style.display = on ? 'none' : 'flex';
+  }
+  document.querySelectorAll('[data-close-info]').forEach(b =>
+    b.addEventListener('click', () => setInfoVisible(false)));
+  btnInfo.addEventListener('click', () => setInfoVisible(true));
+
   // camera preset buttons
   document.querySelectorAll('#controls button[data-view]').forEach(b =>
     b.addEventListener('click', () => navigator.goToView(b.dataset.view)));
